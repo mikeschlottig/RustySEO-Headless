@@ -84,10 +84,49 @@ impl App {
                 .with_max_pages(settings.crawler.max_pages)
                 .with_concurrency(settings.crawler.concurrency)
                 .with_javascript(settings.crawler.enable_javascript)
+                .with_crawl_mode(settings.crawler.crawl_mode, settings.crawler.depth_limit)
                 .with_pagespeed(Some(settings.connectors.pagespeed));
 
             crawler.crawl_concurrently(&url, tx).await;
         });
+    }
+
+    /// Cycle Quick <-> Site crawl mode from the TUI settings tab.
+    /// Persists to cli-settings.toml so the next crawl (and --mode default) uses it.
+    pub fn cycle_crawl_mode(&mut self) {
+        let outcome = if let Some(settings) = self.settings.as_mut() {
+            settings.crawler.crawl_mode = settings.crawler.crawl_mode.toggled();
+            let label = settings.crawler.crawl_mode.label();
+            match settings.save() {
+                Ok(()) => format!("Crawl mode: {label}"),
+                Err(e) => format!("Failed to save settings: {e}"),
+            }
+        } else {
+            "No settings loaded".to_string()
+        };
+        self.log(outcome);
+    }
+
+    /// Nudge the Site-mode depth limit (0 = unlimited). Persists to disk.
+    pub fn nudge_depth_limit(&mut self, delta: isize) {
+        let outcome = if let Some(settings) = self.settings.as_mut() {
+            let next = settings.crawler.depth_limit.saturating_add_signed(delta);
+            settings.crawler.depth_limit = next.min(10_000);
+            match settings.save() {
+                Ok(()) => format!(
+                    "Depth limit: {}",
+                    if next == 0 {
+                        "unlimited".to_string()
+                    } else {
+                        next.to_string()
+                    }
+                ),
+                Err(e) => format!("Failed to save settings: {e}"),
+            }
+        } else {
+            "No settings loaded".to_string()
+        };
+        self.log(outcome);
     }
 
     pub fn reload_settings_if_changed(&mut self) {

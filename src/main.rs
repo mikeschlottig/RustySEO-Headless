@@ -26,7 +26,53 @@ pub mod server;
 pub mod settings;
 pub mod ui;
 
-use crate::{app::AppState, cli::Cli, crawler::CrawlEngine, models::App, ui::ui};
+use crate::{
+    app::AppState,
+    cli::Cli,
+    crawler::CrawlEngine,
+    models::{App, AppSettings, CrawlMode},
+    ui::ui,
+};
+
+/// Headless crawl entry point: runs the engine without the TUI and emits
+/// the full Vec<PageData> as JSON to stdout or --output.
+async fn run_headless(cli: Cli) -> Result<(), Box<dyn Error>> {
+    let settings = AppSettings::load();
+    let mode = match cli.mode.as_deref() {
+        None => settings.crawler.crawl_mode,
+        Some("quick") => CrawlMode::Quick,
+        Some("site") => CrawlMode::Site,
+        Some(other) => {
+            return Err(format!("invalid --mode '{other}': expected quick or site").into());
+        }
+    };
+    if cli.format != "json" {
+        return Err(format!(
+            "unsupported --format '{}': only json is supported",
+            cli.format
+        )
+        .into());
+    }
+    let depth_limit = cli.depth.unwrap_or(settings.crawler.depth_limit);
+    let crawler = CrawlEngine::new()
+        .await
+        .with_db_persistence(None)
+        .with_max_pages(cli.max_pages.unwrap_or(settings.crawler.max_pages))
+        .with_concurrency(cli.concurrency.unwrap_or(settings.crawler.concurrency))
+        .with_javascript(cli.js || settings.crawler.enable_javascript)
+        .with_pagespeed(Some(settings.connectors.pagespeed.clone()))
+        .with_crawl_mode(mode, depth_limit);
+    // headless=false: suppress per-page stdout lines, we emit JSON below
+    let results = crawler.crawl(&cli.url, false).await;
+    let json = serde_json::to_string_pretty(&results).map_err(|e| e.to_string())?;
+    if let Some(path) = cli.output.as_ref() {
+        std::fs::write(path, &json).map_err(|e| e.to_string())?;
+        eprintln!("Wrote {} pages to {}", results.len(), path.display());
+    } else {
+        println!("{json}");
+    }
+    Ok(())
+}
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn Error>> {
@@ -49,10 +95,8 @@ async fn main() -> Result<(), Box<dyn Error>> {
     let cli = Cli::parse();
 
     if !cli.url.is_empty() {
-        // Handle the actions here
-        let crawler = CrawlEngine::new().await.with_db_persistence(None);
-        crawler.crawl(&cli.url, true).await;
-        return Ok(());
+        // Headless crawl: no TUI, machine-readable output
+        return run_headless(cli).await;
     } else {
         // In case no arguments are passed then continue rendering the UI for CLI
         // setup terminal
@@ -772,6 +816,21 @@ async fn run_app<B: Backend>(terminal: &mut Terminal<B>, app: &mut App) -> io::R
                                     KeyCode::Char('e') | KeyCode::Char('E') => {
                                         if app.sidebar_tab == 4 {
                                             app.open_settings_file();
+                                        }
+                                    }
+                                    KeyCode::Char('M') => {
+                                        if app.sidebar_tab == 4 {
+                                            app.cycle_crawl_mode();
+                                        }
+                                    }
+                                    KeyCode::Char('[') => {
+                                        if app.sidebar_tab == 4 {
+                                            app.nudge_depth_limit(-1);
+                                        }
+                                    }
+                                    KeyCode::Char(']') => {
+                                        if app.sidebar_tab == 4 {
+                                            app.nudge_depth_limit(1);
                                         }
                                     }
                                     // KeyCode::Char('l') | KeyCode::Right => app.next_state(),

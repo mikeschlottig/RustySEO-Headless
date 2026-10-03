@@ -47,7 +47,7 @@ pub fn render(
         let sections = Layout::default()
             .direction(Direction::Vertical)
             .constraints([
-                Constraint::Length(11), // Engine
+                Constraint::Length(13), // Engine
                 Constraint::Length(5),  // Viewport
                 Constraint::Length(5),  // System
                 Constraint::Min(0),     // Internal
@@ -56,6 +56,24 @@ pub fn render(
 
         // 1. ENGINE SECTION
         let engine_rows = vec![
+            Row::new(vec![
+                Cell::from("  Crawl Mode"),
+                Cell::from(settings.crawler.crawl_mode.label()).style(Style::default().fg(
+                    if settings.crawler.crawl_mode == crate::models::CrawlMode::Quick {
+                        Color::Cyan
+                    } else {
+                        Color::Green
+                    },
+                )),
+            ]),
+            Row::new(vec![
+                Cell::from("  Depth Limit"),
+                Cell::from(if settings.crawler.depth_limit == 0 {
+                    "UNLIMITED ".to_string()
+                } else {
+                    format!("{} ", settings.crawler.depth_limit)
+                }),
+            ]),
             Row::new(vec![
                 Cell::from("  Max Pages"),
                 Cell::from(settings.crawler.max_pages.to_string()),
@@ -403,7 +421,21 @@ pub fn render(
 
         // Footer with Shortcut
         let footer_text = vec![Line::from(vec![
-            Span::styled(" ⌨ Shortcut: ", Style::default().fg(Color::DarkGray)),
+            Span::styled(" ⌨ ", Style::default().fg(Color::DarkGray)),
+            Span::styled(
+                " 'M' ",
+                Style::default()
+                    .fg(Color::Yellow)
+                    .add_modifier(Modifier::BOLD),
+            ),
+            Span::raw(" mode  "),
+            Span::styled(
+                " '['/']' ",
+                Style::default()
+                    .fg(Color::Yellow)
+                    .add_modifier(Modifier::BOLD),
+            ),
+            Span::raw(" depth  "),
             Span::styled(
                 " 'E' ",
                 Style::default()

@@ -20,6 +20,37 @@ pub struct AppSettings {
     pub provider: LLMprovider,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum CrawlMode {
+    /// Single page: fetch the start URL only, skip sitemap discovery.
+    Quick,
+    /// Full site crawl: BFS from the start URL with sitemap seeding.
+    Site,
+}
+
+impl Default for CrawlMode {
+    fn default() -> Self {
+        CrawlMode::Site
+    }
+}
+
+impl CrawlMode {
+    pub fn label(self) -> &'static str {
+        match self {
+            CrawlMode::Quick => "QUICK (single page)",
+            CrawlMode::Site => "SITE (full crawl)",
+        }
+    }
+
+    pub fn toggled(self) -> Self {
+        match self {
+            CrawlMode::Quick => CrawlMode::Site,
+            CrawlMode::Site => CrawlMode::Quick,
+        }
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct CrawlerConfig {
     pub max_pages: usize,
@@ -28,6 +59,12 @@ pub struct CrawlerConfig {
     pub stay_on_domain: bool,
     pub follow_redirects: bool,
     pub timeout_seconds: u64,
+    #[serde(default)]
+    pub crawl_mode: CrawlMode,
+    /// Max link-hops from the start URL in Site mode. 0 = unlimited
+    /// (max_pages still bounds the crawl). Ignored in Quick mode.
+    #[serde(default)]
+    pub depth_limit: usize,
     #[serde(default)]
     pub enable_javascript: bool,
     #[serde(default)]
@@ -108,6 +145,8 @@ impl Default for AppSettings {
                 stay_on_domain: true,
                 follow_redirects: true,
                 timeout_seconds: 15,
+                crawl_mode: CrawlMode::Site,
+                depth_limit: 0,
                 enable_javascript: false,
                 max_memory_pages: 1000,
                 extractor: false,
@@ -169,6 +208,15 @@ impl AppSettings {
         } else {
             Self::default()
         }
+    }
+
+    pub fn save(&self) -> Result<(), String> {
+        let path = Self::path();
+        if let Some(parent) = path.parent() {
+            std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+        }
+        let content = toml::to_string_pretty(self).map_err(|e| e.to_string())?;
+        std::fs::write(path, content).map_err(|e| e.to_string())
     }
 }
 

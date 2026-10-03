@@ -1,6 +1,6 @@
 use headless_chrome::{Browser, LaunchOptions};
 use reqwest::Client;
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use tokio::sync::{Mutex, Semaphore, mpsc};
@@ -12,7 +12,7 @@ use crate::crawler::fetching::fetch_and_process;
 use crate::crawler::helpers::html_parser::PageData;
 use crate::crawler::helpers::user_agents::user_agents;
 use crate::db;
-use crate::models::AppSettings;
+use crate::models::{AppSettings, CrawlMode};
 use crate::settings::utils::create::add_recent_entry;
 
 #[derive(Clone)]
@@ -22,6 +22,12 @@ pub struct CrawlEngine {
     finished_urls: Arc<Mutex<HashSet<String>>>,
     success_count: Arc<AtomicUsize>,
     max_pages: usize,
+    /// Max link-hops from the start URL. None = unlimited (max_pages still bounds).
+    max_depth: Option<usize>,
+    /// Seed the queue from sitemap.xml / robots.txt. Off in Quick mode.
+    sitemap_discovery: bool,
+    /// Crawl depth per normalized URL, assigned at enqueue time.
+    depths: Arc<Mutex<HashMap<String, usize>>>,
     user_agents: Vec<String>,
     concurrency_limit: usize,
     semaphore: Arc<Semaphore>,
@@ -41,6 +47,8 @@ impl std::fmt::Debug for CrawlEngine {
             .field("visited", &self.visited)
             .field("success_count", &self.success_count)
             .field("max_pages", &self.max_pages)
+            .field("max_depth", &self.max_depth)
+            .field("sitemap_discovery", &self.sitemap_discovery)
             .field("user_agents", &self.user_agents)
             .field("concurrency_limit", &self.concurrency_limit)
             .field("semaphore", &self.semaphore)
@@ -76,6 +84,9 @@ impl CrawlEngine {
             finished_urls: Arc::new(Mutex::new(HashSet::new())),
             success_count: Arc::new(AtomicUsize::new(0)),
             max_pages: 500, // Safety limit
+            max_depth: None,
+            sitemap_discovery: true,
+            depths: Arc::new(Mutex::new(HashMap::new())),
             user_agents: user_agents_vec,
             concurrency_limit,
             semaphore: Arc::new(Semaphore::new(concurrency_limit)),
@@ -114,6 +125,38 @@ impl CrawlEngine {
     /// Sets the maximum number of pages to crawl
     pub fn with_max_pages(mut self, max: usize) -> Self {
         self.max_pages = max;
+        self
+    }
+
+    /// Sets the crawl mode. Quick = start page only, no sitemap seeding.
+    /// Site = BFS with sitemap seeding, bounded by depth_limit (0 = unlimited).
+    pub fn with_crawl_mode(mut self, mode: CrawlMode, depth_limit: usize) -> Self {
+        match mode {
+            CrawlMode::Quick => {
+                self.max_depth = Some(0);
+                self.sitemap_discovery = false;
+            }
+            CrawlMode::Site => {
+                self.max_depth = if depth_limit == 0 {
+                    None
+                } else {
+                    Some(depth_limit)
+                };
+                self.sitemap_discovery = true;
+            }
+        }
+        self
+    }
+
+    /// Sets the max link-hop depth directly (None = unlimited).
+    pub fn with_depth_limit(mut self, max_depth: Option<usize>) -> Self {
+        self.max_depth = max_depth;
+        self
+    }
+
+    /// Toggles sitemap.xml / robots.txt URL discovery.
+    pub fn with_sitemap_discovery(mut self, enable: bool) -> Self {
+        self.sitemap_discovery = enable;
         self
     }
 
@@ -239,46 +282,56 @@ impl CrawlEngine {
         if let Some(normalized_start) = crate::crawler::url_normalizer::normalize_url(start_url) {
             queue.push(normalized_start.clone(), None);
             // Mark start URL as seen immediately to prevent re-queuing
-            self.visited.lock().await.insert(normalized_start);
+            self.visited.lock().await.insert(normalized_start.clone());
+            // Start page sits at depth 0; children are one hop further out
+            self.depths.lock().await.insert(normalized_start, 0);
         } else {
             tracing::error!("Invalid start URL: {}", start_url);
             return;
         }
 
-        // Try to discover URLs from sitemap.xml and robots.txt
-        tracing::info!("[DISCOVERY] Attempting to discover URLs from sitemap and robots.txt...");
-        let sitemap_urls =
-            crate::crawler::sitemap::discover_additional_urls(start_url, &self.client).await;
-        if !sitemap_urls.is_empty() {
+        // Try to discover URLs from sitemap.xml and robots.txt (Site mode only —
+        // Quick mode fetches the start page and nothing else).
+        if self.sitemap_discovery {
             tracing::info!(
-                "[DISCOVERY] Found {} URLs from sitemaps, adding to queue",
-                sitemap_urls.len()
+                "[DISCOVERY] Attempting to discover URLs from sitemap and robots.txt..."
             );
-            let mut added = 0;
-            {
-                let mut visited = self.visited.lock().await;
-                for url in sitemap_urls {
-                    // Only add URLs from the same domain
-                    if let Ok(parsed) = Url::parse(&url) {
-                        if crate::crawler::url_normalizer::is_same_domain(
-                            parsed.domain(),
-                            base_url.domain(),
-                        ) {
-                            if let Some(normalized_url) =
-                                crate::crawler::url_normalizer::normalize_url(&url)
-                            {
-                                if crate::crawler::url_normalizer::should_crawl_url(&normalized_url)
+            let sitemap_urls =
+                crate::crawler::sitemap::discover_additional_urls(start_url, &self.client).await;
+            if !sitemap_urls.is_empty() {
+                tracing::info!(
+                    "[DISCOVERY] Found {} URLs from sitemaps, adding to queue",
+                    sitemap_urls.len()
+                );
+                let mut added = 0;
+                {
+                    let mut visited = self.visited.lock().await;
+                    for url in sitemap_urls {
+                        // Only add URLs from the same domain
+                        if let Ok(parsed) = Url::parse(&url) {
+                            if crate::crawler::url_normalizer::is_same_domain(
+                                parsed.domain(),
+                                base_url.domain(),
+                            ) {
+                                if let Some(normalized_url) =
+                                    crate::crawler::url_normalizer::normalize_url(&url)
                                 {
-                                    if !visited.contains(&normalized_url) {
-                                        if queue.push(normalized_url.clone(), None) {
-                                            visited.insert(normalized_url);
-                                            added += 1;
-                                        } else {
-                                            tracing::warn!(
-                                                "[QUEUE] Queue at capacity, skipping sitemap URL: {}",
-                                                url
-                                            );
-                                            break;
+                                    if crate::crawler::url_normalizer::should_crawl_url(
+                                        &normalized_url,
+                                    ) {
+                                        if !visited.contains(&normalized_url) {
+                                            if queue.push(normalized_url.clone(), None) {
+                                                visited.insert(normalized_url.clone());
+                                                // Sitemap seeds are site pages one hop out
+                                                self.depths.lock().await.insert(normalized_url, 1);
+                                                added += 1;
+                                            } else {
+                                                tracing::warn!(
+                                                    "[QUEUE] Queue at capacity, skipping sitemap URL: {}",
+                                                    url
+                                                );
+                                                break;
+                                            }
                                         }
                                     }
                                 }
@@ -286,9 +339,9 @@ impl CrawlEngine {
                         }
                     }
                 }
+                tracing::info!("[DISCOVERY] Added {} sitemap URLs to queue", added);
             }
-            tracing::info!("[DISCOVERY] Added {} sitemap URLs to queue", added);
-        }
+        } // end sitemap_discovery gate
 
         let mut join_set = tokio::task::JoinSet::new();
 
@@ -351,12 +404,30 @@ impl CrawlEngine {
                         }
                         if data.url != data.requested_url {
                             self.visited.lock().await.insert(data.url.clone());
+                            // Carry depth to the final URL so redirect targets
+                            // are gated the same as the URL that led to them.
+                            if let Some(d) =
+                                self.depths.lock().await.get(&data.requested_url).copied()
+                            {
+                                self.depths.lock().await.insert(data.url.clone(), d);
+                            }
                         }
 
                         // Extract new links BEFORE sending result to ensure consistency
                         let current_url = data.url.clone();
                         let current_success = self.success_count.load(Ordering::SeqCst);
                         let links_found = data.anchor_links.len();
+                        // Depth of the page that produced these links (keyed by
+                        // the queued/requested URL, which is what `depths` tracks).
+                        let parent_depth = self
+                            .depths
+                            .lock()
+                            .await
+                            .get(&data.requested_url)
+                            .copied()
+                            .unwrap_or(0);
+                        let child_depth = parent_depth.saturating_add(1);
+                        let depth_capped = self.max_depth.is_some_and(|m| child_depth > m);
 
                         self.stats.add_discovered(links_found);
 
@@ -374,6 +445,17 @@ impl CrawlEngine {
                                 for link in &data.anchor_links {
                                     // Links are already normalized and filtered by fetch_and_process
 
+                                    // Depth gate: links past max_depth are never queued.
+                                    // (Quick mode sets max_depth 0, so the start page's
+                                    // links stop here.)
+                                    if depth_capped {
+                                        tracing::debug!(
+                                            "[DEPTH] At cap (parent depth {}), not queuing: {}",
+                                            parent_depth,
+                                            link.href
+                                        );
+                                        continue;
+                                    }
                                     if visited.contains(&link.href) {
                                         duplicate_count += 1;
                                         tracing::debug!("[LINK] Duplicate (Seen): {}", link.href);
@@ -383,6 +465,11 @@ impl CrawlEngine {
                                         {
                                             // Successfully queued -> Mark as visited/seen
                                             visited.insert(link.href.clone());
+                                            // Children sit one hop deeper than their parent
+                                            self.depths
+                                                .lock()
+                                                .await
+                                                .insert(link.href.clone(), child_depth);
                                             new_links.push(link.href.clone()); // for logging/stats
                                             added_count += 1;
                                             tracing::debug!("[LINK] NEW -> Queue: {}", link.href);
