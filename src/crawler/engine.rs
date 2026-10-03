@@ -309,9 +309,10 @@ impl CrawlEngine {
                     for url in sitemap_urls {
                         // Only add URLs from the same domain
                         if let Ok(parsed) = Url::parse(&url) {
+                            // host_str(): domain() is None for IP-literal hosts.
                             if crate::crawler::url_normalizer::is_same_domain(
-                                parsed.domain(),
-                                base_url.domain(),
+                                parsed.host_str(),
+                                base_url.host_str(),
                             ) {
                                 if let Some(normalized_url) =
                                     crate::crawler::url_normalizer::normalize_url(&url)

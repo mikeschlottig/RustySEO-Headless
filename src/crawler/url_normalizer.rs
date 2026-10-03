@@ -147,6 +147,22 @@ mod tests {
     }
 
     #[test]
+    fn test_is_same_domain_ip_literals() {
+        // Url::domain() is None for IP hosts — scope checks must use
+        // host_str(), otherwise every link on IP-literal sites is dropped.
+        let a = url::Url::parse("http://127.0.0.1:8321/a.html").unwrap();
+        let b = url::Url::parse("http://127.0.0.1:8321/").unwrap();
+        assert_eq!(a.domain(), None);
+        assert!(is_same_domain(a.host_str(), b.host_str()));
+        let ext = url::Url::parse("http://93.184.215.14/").unwrap();
+        assert!(!is_same_domain(a.host_str(), ext.host_str()));
+        // www-stripping still applies to regular domains
+        let www_a = url::Url::parse("https://www.example.com/x").unwrap();
+        let apex = url::Url::parse("https://example.com/").unwrap();
+        assert!(is_same_domain(www_a.host_str(), apex.host_str()));
+    }
+
+    #[test]
     fn test_extract_file_extension_recognizes_real_files() {
         assert_eq!(
             extract_file_extension("https://example.com/reports/annual.pdf"),

@@ -246,10 +246,11 @@ async fn fetch_standard(
         .filter_map(|link| {
             // Resolve against final_url (the page we are on)
             if let Ok(mut abs_url) = final_url.join(&link.href) {
-                // Check domain against base_url (crawl scope) using loose comparison
+                // host_str() (not domain()): domain() is None for IP-literal
+                // hosts, which silently dropped every link on such sites.
                 if crate::crawler::url_normalizer::is_same_domain(
-                    abs_url.domain(),
-                    base_url.domain(),
+                    abs_url.host_str(),
+                    base_url.host_str(),
                 ) {
                     // Start by clearing fragment
                     abs_url.set_fragment(None);
@@ -341,9 +342,10 @@ async fn fetch_js(url: &str, base_url: &Url, browser: Arc<Browser>) -> Result<Pa
         .into_iter()
         .filter_map(|link| {
             if let Ok(mut abs_url) = current_page_url.join(&link.href) {
+                // host_str(), not domain(): the latter is None for IP literals.
                 if crate::crawler::url_normalizer::is_same_domain(
-                    abs_url.domain(),
-                    base_url.domain(),
+                    abs_url.host_str(),
+                    base_url.host_str(),
                 ) {
                     abs_url.set_fragment(None);
 
