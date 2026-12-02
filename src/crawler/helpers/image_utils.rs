@@ -1,3 +1,7 @@
+//! Estimates an image's file size from its URL alone (CDN width/height params or WxH filename); no HTTP.
+//! `ImageInfo::new(src, alt)` fills `size_bytes` and `size_formatted` ("~NKB", "Data URI" or "Unknown").
+//! Estimates use bytes-per-pixel by extension (PNG 4.0, JPEG 0.5, WebP 0.6, others 1.0); filename sizes must be 11-9999 px.
+
 use url::Url;
 
 /// Image information extracted from HTML elements

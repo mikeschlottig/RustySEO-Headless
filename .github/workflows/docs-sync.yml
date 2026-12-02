@@ -1,0 +1,17 @@
+# Module-header gate (docs/ARD-001-module-headers-are-the-docs.md): fails when a code file has no header, a header
+# cites a project path that no longer exists, or docs/MODULES.md is stale. Stdlib Python only, no install step.
+name: docs-sync
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Module headers match the code
+        run: |
+          python3 --version
+          python3 scripts/docs_sync.py --check

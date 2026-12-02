@@ -1,3 +1,6 @@
+//! Renders the centred SEO score modal: page URL, score out of 100 and a pass/fail list of factors.
+//! Returns without drawing when app.seo_score_data is None; score green at 80+, yellow at 50+, else red.
+
 use crate::{models::App, ui::centered_rect};
 use ratatui::{
     Frame,

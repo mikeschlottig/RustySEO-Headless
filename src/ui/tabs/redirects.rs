@@ -1,3 +1,6 @@
+//! Renders the Redirects tab: paginated, searchable initial URL, status and redirect chain.
+//! Builds each chain from RedirectEntry.chain as url (status) hops joined by " -> "; applies the filter when empty.
+
 use ratatui::{
     Frame,
     layout::{Alignment, Constraint, Rect},

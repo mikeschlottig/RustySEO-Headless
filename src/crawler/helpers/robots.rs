@@ -1,3 +1,7 @@
+//! Fetches a robots.txt URL and returns its Disallow paths as absolute URLs (or a root-block marker).
+//! Input: robots.txt URL; output: `Vec<String>`; one HTTP GET via `reqwest::Client::new()`, no timeout.
+//! Relative paths are prefixed by trimming "/robots.txt" from the URL; the response status is not checked.
+
 use std::error::Error;
 
 pub async fn extract_robots_blocked_urls(url: &str) -> Result<Vec<String>, Box<dyn Error>> {

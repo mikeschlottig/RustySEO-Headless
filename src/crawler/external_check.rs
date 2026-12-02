@@ -1,3 +1,8 @@
+//! Background status checker for external links: HEAD with GET fallback, 20 concurrent, 10 s timeout.
+//! `spawn_external_link_check` returns an mpsc `Receiver<(String, String)>` (capacity 256) of (url, status).
+//! Status strings are "code reason" (e.g. "404 Not Found"), "Timeout", "Connection failed" or "Failed".
+//! Opt-in via `settings.crawler.check_external_links` (per doc comment); caller supplies the user agent.
+
 use reqwest::Client;
 use std::sync::Arc;
 use tokio::sync::{Semaphore, mpsc};

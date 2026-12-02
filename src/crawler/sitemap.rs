@@ -1,3 +1,7 @@
+//! Discovers page URLs from sitemap.xml, sitemap index files and robots.txt `Sitemap:` lines for a site.
+//! `discover_additional_urls(base_url, client)` probes three sitemap paths, recurses into sitemap indexes, and returns sorted, deduped `<loc>` URLs.
+//! Side effects: sequential HTTP GETs (15 s per sitemap, 10 s for robots.txt) with the caller's client; no retries. No domain filtering.
+
 use reqwest::Client;
 use scraper::{Html, Selector};
 use std::collections::HashSet;

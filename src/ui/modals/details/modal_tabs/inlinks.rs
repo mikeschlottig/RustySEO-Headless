@@ -1,3 +1,6 @@
+//! Renders the Internal Links table of the details modal: each anchor link's href, text and status.
+//! Looks up each href in url_to_status for the status column; hrefs are sliced by byte offset.
+
 use std::collections::HashMap;
 
 use ratatui::{

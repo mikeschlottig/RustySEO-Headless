@@ -1,3 +1,6 @@
+//! Module root of the TUI app: declares the app submodules and provides `App::new`, backed by `Default`.
+//! Re-exports `AppState` and `RustyColors` from `state.rs`.
+
 pub mod actions;
 pub mod export;
 pub mod input;

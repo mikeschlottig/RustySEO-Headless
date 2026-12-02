@@ -1,3 +1,7 @@
+//! Renders the sidebar SEO Overview: health gauge, status pie chart, sparklines and SEO metric tables.
+//! collect_metrics makes one pass over app.page_summaries plus CSS and JS row counts. Draws only.
+//! Health starts at 100 and loses points for 4xx/5xx and 3xx rates and missing title, description or H1.
+
 use crate::models::App;
 use ratatui::{
     Frame,

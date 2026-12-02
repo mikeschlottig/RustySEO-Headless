@@ -1,3 +1,6 @@
+//! Opens the settings file with the OS opener (open, start, xdg-open; nano on Linux without xdg-open).
+//! edit_file checks AppSettings::path(), spawns the opener without waiting, and reports via tui_println!.
+
 // open the configuration files
 
 use crate::{models::AppSettings, tui_println};

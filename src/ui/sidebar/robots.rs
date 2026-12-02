@@ -1,3 +1,6 @@
+//! Renders the sidebar robots.txt panel, colouring User-agent, Disallow, Allow, Sitemap and comment lines.
+//! Matches User-agent, Disallow, Allow and Sitemap labels case-insensitively; shows the rest as written.
+
 use crate::models::App;
 use ratatui::{
     Frame,

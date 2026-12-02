@@ -1,3 +1,6 @@
+//! Renders the HTTP response headers list in the page-details modal, with a message when none were captured.
+//! Draws inset by one column under the title "HTTP Response Headers", scrolled by scroll rows.
+
 use ratatui::{
     Frame,
     layout::{Margin, Rect},

@@ -1,3 +1,5 @@
+//! Module root for the modal overlay renderers; declares one submodule per modal.
+
 pub mod action_result;
 pub mod ai_chat;
 pub mod css_pages;

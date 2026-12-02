@@ -1,3 +1,6 @@
+//! Renders the JavaScript URLs table (index, JS URL, script type, async, defer, pages using) with pagination.
+//! render_js_urls_table stores area in app.table_rect and applies the filter when empty. Async/defer show Yes or No.
+
 use crate::models::App;
 use ratatui::{
     Frame,

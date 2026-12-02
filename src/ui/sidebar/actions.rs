@@ -1,3 +1,6 @@
+//! Renders the sidebar Control Pad: start, pause, stop, export data and a JS MODE ON/OFF indicator.
+//! Reads app.settings.crawler.enable_javascript (off when absent). Draws only; binds no keys.
+
 use crate::models::App;
 use ratatui::{
     Frame,

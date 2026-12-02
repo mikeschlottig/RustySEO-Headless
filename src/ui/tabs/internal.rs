@@ -1,3 +1,6 @@
+//! Renders the Internal Links tab by delegating to the internal links table with the title "Internal Links".
+//! Entry point `render(frame, app, area)`; table logic lives in `ui::components::internal_links_table`.
+
 use ratatui::{Frame, layout::Rect};
 
 use crate::models::App;

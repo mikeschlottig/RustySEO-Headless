@@ -1,3 +1,7 @@
+//! Renders the sidebar Settings panel: read-only crawler, viewport, system and connector values.
+//! Draws nothing when app.settings is None. API keys appear only as ******** or MISSING.
+//! The footer keys (M, [, ], E) are not handled in this file.
+
 use crate::models::App;
 use ratatui::{
     Frame,

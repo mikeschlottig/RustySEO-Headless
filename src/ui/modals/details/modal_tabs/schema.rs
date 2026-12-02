@@ -1,3 +1,6 @@
+//! Renders the Schema Markup tab in the details modal: each schema string, pretty-printed if JSON.
+//! Invalid JSON is shown raw; an empty list shows a "No schema markup" message. Draws only.
+
 use ratatui::{
     Frame,
     layout::{Margin, Rect},

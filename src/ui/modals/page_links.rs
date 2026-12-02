@@ -1,3 +1,6 @@
+//! Renders the centred "Links Found" modal listing a page's outgoing links with INT/EXT tags and anchor text.
+//! Reads page_links_list and page_links_state; the footer advertises Enter, but this file does not handle it.
+
 use crate::{models::App, ui::centered_rect};
 use ratatui::{
     Frame,

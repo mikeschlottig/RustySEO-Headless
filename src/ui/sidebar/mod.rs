@@ -1,3 +1,5 @@
+//! Module root for the sidebar panel renderers; declares one submodule per sidebar panel.
+
 pub mod actions;
 pub mod bookmarks;
 pub mod issues;

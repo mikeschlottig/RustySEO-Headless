@@ -1,3 +1,6 @@
+//! Renders the sidebar list of sitemap URLs, numbered, with .xml entries in a different colour.
+//! Shows a fetching or not-found message when empty; otherwise skips sidebar_scroll entries.
+
 use crate::models::App;
 use ratatui::{
     Frame,

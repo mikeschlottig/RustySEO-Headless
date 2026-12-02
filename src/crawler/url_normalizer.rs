@@ -1,3 +1,8 @@
+//! URL normalisation and filtering for the crawler: canonical form, crawlable check, file and domain tests.
+//! `normalize_url` drops fragments and trailing slashes (except root) and sorts query params; `None` if the URL does not parse.
+//! `extract_file_extension` is an allowlist applied to the last path segment only; `is_same_domain` ignores a leading "www.".
+//! `should_crawl_url` rejects common asset extensions and mailto, tel, javascript and data URLs. Pure, no I/O.
+
 use url::Url;
 
 /// Normalizes a URL to prevent duplicate crawls

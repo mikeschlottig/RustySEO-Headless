@@ -1,3 +1,6 @@
+//! Renders the JavaScript tab by delegating to the JS URLs table component.
+//! Entry point `render(frame, app, area)`; table logic lives in `ui::components::js_urls_table`.
+
 use ratatui::{Frame, layout::Rect};
 
 use crate::models::App;

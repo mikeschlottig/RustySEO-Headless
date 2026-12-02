@@ -1,0 +1,3 @@
+# Module-header standard (docs/ARD-001-module-headers-are-the-docs.md). Read by scripts/docs_sync.py.
+standard = "docs/ARD-001-module-headers-are-the-docs.md"
+exclude = ["check_offset.rs"]   # loose scratch file at the root, not part of the crate (not in src/, no mod)

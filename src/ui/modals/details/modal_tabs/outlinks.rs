@@ -1,3 +1,6 @@
+//! Renders the External Links table of the details modal: each anchor link's href, text and status.
+//! Same logic as the inlinks renderer, titled "External Links"; hrefs are sliced by byte offset.
+
 use std::collections::HashMap;
 
 use ratatui::{

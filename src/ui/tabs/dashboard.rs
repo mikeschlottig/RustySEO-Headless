@@ -1,3 +1,7 @@
+//! Renders the main SEO Audit Dashboard table: one row per crawled page with the audit columns.
+//! Reads fixed row indices; the size cell reads data[17] with no bounds check. Status cells are recoloured.
+//! Link scores come from app.link_scores keyed by URL; a missing score shows a dash.
+
 use ratatui::{
     Frame,
     layout::{Alignment, Constraint, Rect},

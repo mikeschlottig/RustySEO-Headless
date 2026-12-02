@@ -1,3 +1,6 @@
+//! Renders the centred success or failure modal that shows the last action's title and message.
+//! Reads action_result_success, _title and _message; green border on success, red on failure. Draws only.
+
 use crate::{models::App, ui::centered_rect};
 use ratatui::{
     Frame,

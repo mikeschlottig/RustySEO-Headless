@@ -1,3 +1,6 @@
+//! Renders the one-line System Status footer: crawl gauge, URL count, queue, log count and feature flags.
+//! render reads crawl state and app.settings (flags show OFF when settings are absent). Draws only.
+
 use ratatui::{
     Frame,
     layout::{Constraint, Direction, Layout, Rect},

@@ -1,3 +1,8 @@
+//! Crawl lifecycle on `App`: starts crawls, toggles crawl mode and depth, reloads settings, runs link checks.
+//! `start_crawl` clears tables and counters, runs `spawn_robots_analysis`, then spawns a task running `CrawlEngine`.
+//! `cycle_crawl_mode` and `nudge_depth_limit` change `settings` and call `settings.save()`; depth is capped at 10,000.
+//! `start_external_link_check` dedups external destinations for `crawler::external_check`; user agent defaults to RustySEO/0.1.0.
+
 use crate::crawler::CrawlEngine;
 use crate::models::{App, AppSettings};
 

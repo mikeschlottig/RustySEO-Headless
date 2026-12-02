@@ -1,3 +1,6 @@
+//! Renders the Images table (index, src, alt, size) in the page-details modal with size colour bands.
+//! Takes ImageInfo rows: sizes over 500 KB red, over 100 KB yellow, otherwise green. Draws only.
+
 use ratatui::{
     Frame,
     layout::{Constraint, Rect},

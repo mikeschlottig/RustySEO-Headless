@@ -1,3 +1,7 @@
+//! Renders the AI chat modal and sends one message to the Gemini or ChatGPT provider.
+//! send_message appends the user turn, calls gemini::ask or openai::ask by settings.provider.llm, then the reply.
+//! It makes a network call; on error the user turn stays in history. render draws only.
+
 use ratatui::{
     Frame,
     layout::{Constraint, Direction, Layout},

@@ -1,3 +1,7 @@
+//! Renders the sidebar Site Tree: pages grouped by host, then first path segment, with status-coloured rows.
+//! build_tree_structure builds TreeNodes from PageSummary rows; unparsable URLs are dropped.
+//! render rebuilds the tree each frame and inserts "root" into tree_view_expanded_nodes on first use.
+
 use crate::models::{App, PageSummary};
 use ratatui::{
     Frame,

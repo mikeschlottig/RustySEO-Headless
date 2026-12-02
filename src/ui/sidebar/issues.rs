@@ -1,3 +1,6 @@
+//! Renders the sidebar Issues table (issue, URL count, percent of URLs) from `app.issues_table_data`.
+//! Parses column 1 of each row as a count, colours non-zero rows red, and writes table state back.
+
 use crate::models::App;
 use ratatui::{
     Frame,

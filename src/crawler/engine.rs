@@ -1,3 +1,8 @@
+//! `CrawlEngine`: concurrent BFS crawler; fetches pages, follows same-domain links, emits `CrawlMessage`s.
+//! `crawl_concurrently` seeds a `CrawlQueue` (sitemap URLs in Site mode) and runs up to `concurrency_limit` fetches in a JoinSet.
+//! It stops at `max_pages` (default 500), dedupes results on the final redirect URL, and sends `Page` and `Progress` messages.
+//! Side effects: `AppSettings::load()` in `new()`, `add_recent_entry` in `crawl()`, headless Chrome launch in `with_javascript`, SQLite writes when persistence is enabled.
+
 use headless_chrome::{Browser, LaunchOptions};
 use reqwest::Client;
 use std::collections::{HashMap, HashSet};

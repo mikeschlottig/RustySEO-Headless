@@ -1,3 +1,6 @@
+//! Renders the Custom Extractor tab: paginated, searchable extraction matches (ID, URL, element, snippet).
+//! Reads the extractor_* fields of App; seeds filtered lists from extractor_table_data when empty.
+
 use ratatui::{
     Frame,
     layout::{Alignment, Constraint, Rect},

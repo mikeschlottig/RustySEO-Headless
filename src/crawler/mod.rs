@@ -1,3 +1,6 @@
+//! Crawler module root: re-exports `CrawlEngine` and `PageData` and defines the `CrawlMessage` enum.
+//! `CrawlMessage`: `Page(PageData)` or `Progress { scanned, queued, processing }`, sent to the UI.
+
 pub mod engine;
 pub mod export;
 pub mod external_check;

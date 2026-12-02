@@ -1,3 +1,7 @@
+//! Creates default settings and recent-crawls files, and records recent domains, in the rustyseo data dir.
+//! create_settings_file writes cli-settings.toml; create_recent_crawls_file writes []; each only if missing.
+//! add_recent_entry stores https://<registrable domain>, max 20 entries. Startup failures exit with status 1.
+
 use crate::tui_println;
 use directories::ProjectDirs;
 use publicsuffix::{List, Psl};

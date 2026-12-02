@@ -1,3 +1,7 @@
+//! Routes `tracing` events into the TUI: a `TuiLayer` sends each formatted event over an mpsc channel.
+//! `init()` installs the global subscriber and returns the receiver the app drains; it panics if a subscriber is already set.
+//! Exports the `tui_println!` and `tui_dbg!` macros and the `AppLoggable` and `AppDebuggable` helper traits.
+
 use std::sync::mpsc;
 use tracing::{Event, Subscriber};
 use tracing_subscriber::layer::Context;

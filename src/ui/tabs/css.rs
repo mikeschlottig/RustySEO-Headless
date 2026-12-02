@@ -1,3 +1,6 @@
+//! Renders the CSS tab by delegating to the CSS URLs table component.
+//! Entry point `render(frame, app, area)`; table logic lives in `ui::components::css_urls_table`.
+
 use ratatui::{Frame, layout::Rect};
 
 use crate::models::App;

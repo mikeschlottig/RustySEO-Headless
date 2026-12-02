@@ -1,3 +1,6 @@
+//! Renders the Automated SEO Audit Checklist in the details modal: pass/fail lines and static tips.
+//! Reads row_data indices 2, 4, 6, 8 with no bounds check. Rules: title over 60, description over 160, H1 empty, status lacks 200.
+
 use ratatui::{
     Frame,
     layout::{Margin, Rect},

@@ -1,3 +1,6 @@
+//! Renders the Discovered Files tab: paginated, searchable file id, URL and file type.
+//! Reads the files_* fields of App; calls apply_files_filter when the filtered data is empty.
+
 use crate::models::App;
 use ratatui::{
     Frame,

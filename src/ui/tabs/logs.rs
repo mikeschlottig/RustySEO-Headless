@@ -1,3 +1,6 @@
+//! Renders the System Logs tab: a scrollable, searchable list of log lines with per-level icons and colours.
+//! Parses the [HH:MM:SS] prefix by byte offset; level matched by substring (ERROR, DEBUG, SYSTEM, WARN, INFO).
+
 use ratatui::{
     Frame,
     layout::{Alignment, Rect},

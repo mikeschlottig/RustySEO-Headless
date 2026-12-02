@@ -1,3 +1,6 @@
+//! Atomic counters for crawl progress: pages crawled and failed, links discovered, filtered and duplicate.
+//! `get_summary()` formats the counters and calls `AppSettings::load()` to read `crawler.batch_size`.
+
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 

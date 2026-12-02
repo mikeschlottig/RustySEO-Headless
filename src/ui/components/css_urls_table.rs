@@ -1,3 +1,6 @@
+//! Renders the CSS URLs table (index, CSS URL, pages using) with pagination, fuzzy search and selection.
+//! render_css_urls_table stores area in app.table_rect, applies the filter when empty, and draws a Table.
+
 use crate::models::App;
 use ratatui::{
     Frame,

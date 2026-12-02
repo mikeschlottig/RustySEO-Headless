@@ -1,3 +1,7 @@
+//! Text-input editing and scroll/cursor state on `models::App` (search input, bookmarks, table scroll).
+//! Pure in-memory mutations; no I/O.
+//! Cursors are byte offsets moved one byte at a time, so `String::insert` and `remove` assume ASCII input.
+
 use crate::models::App;
 
 impl App {

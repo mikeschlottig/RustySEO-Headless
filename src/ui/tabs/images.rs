@@ -1,3 +1,6 @@
+//! Renders the Images tab: paginated, searchable image ID, URL, alt text, status, size and page count.
+//! Reads the images_* fields of App; seeds filtered lists from images_table_data when empty.
+
 use ratatui::{
     Frame,
     layout::{Alignment, Constraint, Rect},

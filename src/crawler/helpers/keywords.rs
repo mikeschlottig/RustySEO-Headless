@@ -1,3 +1,7 @@
+//! Top 10 body keywords as "(count) word" strings; skips script, style, noscript, svg and canvas text.
+//! Words: alphanumeric runs of 3+ characters, lowercased, minus a built-in English stop-word list.
+//! Input: `scraper::Html`; pure, no I/O.
+
 use scraper::{Html, Selector};
 use std::collections::HashMap;
 use std::sync::LazyLock;

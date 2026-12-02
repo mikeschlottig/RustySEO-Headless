@@ -1,3 +1,6 @@
+//! Renders the Headings table (index, tag, heading text) in the page-details modal.
+//! Long heading text (over 100 characters) is shown as a 100-character window, scrolled horizontally.
+
 use ratatui::{
     Frame,
     layout::{Constraint, Rect},

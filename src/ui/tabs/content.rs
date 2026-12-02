@@ -1,3 +1,6 @@
+//! Renders the Content Audit tab: paginated, searchable ID, URL, word count and top ten keywords.
+//! Reads indices 1 and 18 with no bounds check, and 35 to 44 for keywords; seeds filters from table_data.
+
 use ratatui::{
     Frame,
     layout::{Alignment, Constraint, Rect},

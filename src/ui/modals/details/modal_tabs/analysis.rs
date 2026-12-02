@@ -1,3 +1,6 @@
+//! Renders the Content Metrics block (title, H1, description lengths, word count) in the details modal.
+//! Reads fixed row_data indices 3, 5, 7 and 18 with no bounds check; a short slice panics.
+
 use ratatui::{
     Frame,
     layout::{Constraint, Layout, Margin, Rect},

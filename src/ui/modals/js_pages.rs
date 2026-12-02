@@ -1,3 +1,6 @@
+//! Renders the centred modal listing the pages that use the selected JavaScript file.
+//! Lists app.js_pages_list in a stateful List driven by js_pages_state; orange accent. No key handling.
+
 use crate::{models::App, ui::centered_rect};
 use ratatui::{
     Frame,

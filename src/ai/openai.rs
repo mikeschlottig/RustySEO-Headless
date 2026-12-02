@@ -1,3 +1,8 @@
+//! OpenAI `ask` client: sends one question to chat/completions, returns the first choice's message content.
+//! Input: question text and `AppSettings`; output: `Ok(answer)` or a boxed error.
+//! Side effects: HTTPS POST to api.openai.com, with the api_key sent as a Bearer token.
+//! Errors if the openai model or api_key is blank. No retries; the client has no explicit timeout.
+
 use crate::models::AppSettings;
 use reqwest::Client;
 use serde_json::{Value, json};

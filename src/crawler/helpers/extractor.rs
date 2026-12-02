@@ -1,3 +1,7 @@
+//! Searches a parsed HTML document's text elements for a query and returns matches with context snippets.
+//! `search_text` is case-insensitive, scans a fixed list of inline and block text tags, dedups by text, and builds 80-char snippets.
+//! `text` returns a one-line "Found ..." summary; `extract_with_details` returns the full `ExtractionResult`. Pure, no I/O.
+
 // TODO: Maybe this can be improved, showing the data in a different way?
 // It probably needs to show just the string of text with the search term highlighted.
 // It will be nice if it can accept xpath expressions, CSS selectors and regex patterns.

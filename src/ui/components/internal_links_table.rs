@@ -1,3 +1,6 @@
+//! Renders the Internal Links table (source, destination, anchor, rel, status) with pagination and search.
+//! render_internal_links_table reads app.url_to_status for the Status column; unknown destinations show Pending.
+
 use crate::models::App;
 use ratatui::{
     Frame,

@@ -1,3 +1,7 @@
+//! Search filtering and pagination for the `App` tables: fuzzy-matches rows and slices them into pages.
+//! `apply_*_filter` runs `SkimMatcherV2` over a capped slice (10,000 to 50,000 rows) and sorts by score.
+//! An empty query copies the full table when lengths differ; `apply_*_pagination` fills the current page.
+
 use crate::models::App;
 use fuzzy_matcher::FuzzyMatcher;
 use fuzzy_matcher::skim::SkimMatcherV2;

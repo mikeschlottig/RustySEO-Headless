@@ -1,3 +1,9 @@
+//! Binary entry point for `rustyseo`: a headless JSON crawl when `--url` is set, otherwise the ratatui TUI.
+//! `run_headless` writes the crawled pages as JSON to stdout or `--output`; TUI mode enables raw mode and the alternate screen.
+//! `run_app` loops on a 100 ms tick, dispatching key and mouse events by modal priority, and restores the terminal on exit.
+//! Startup runs `logging::init` and spawns a task that creates the recent-crawls and settings files and calls `db::init_db`; TUI mode also starts the settings watcher.
+//! Declares the crate's top-level modules: ai, app, cli, crawler, db, helpers, logging, models, server, settings and ui.
+
 use clap::Parser;
 use crossterm::{
     event::{

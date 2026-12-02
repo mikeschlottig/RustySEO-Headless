@@ -1,3 +1,7 @@
+//! Parses an HTML document into `PageData`: SEO metadata, links, images, headings, schema, CSS/JS, keywords.
+//! `extract_page_elements` leaves id, url, requested_url, status, headers, outlinks and redirect_chain empty; the engine and `fetching.rs` fill them.
+//! Uses static LazyLock selectors; `APP_SETTINGS` loads `AppSettings` on first use to decide whether the extractor runs.
+
 use scraper::{Html, Selector};
 use std::sync::LazyLock;
 

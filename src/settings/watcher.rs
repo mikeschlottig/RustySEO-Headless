@@ -1,3 +1,7 @@
+//! Watches the settings file and sends a unit signal on a channel after each modify or create event.
+//! watch_settings uses a 300 ms debounce and 500 ms poll; init_settings_watcher watches AppSettings::path().
+//! The caller must keep the returned watcher alive, or watching stops.
+
 use crate::models::AppSettings;
 use crate::tui_println;
 use notify::{Config, Event, RecommendedWatcher, RecursiveMode, Watcher};

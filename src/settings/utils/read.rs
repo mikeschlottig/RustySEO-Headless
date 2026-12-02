@@ -1,3 +1,6 @@
+//! Reads app settings and the recent-crawls list from the rustyseo data directory. Read-only.
+//! read_settings calls AppSettings::load; recent_crawls reads recent-crawls.json, empty when absent.
+
 use crate::models::AppSettings;
 use anyhow::Result;
 

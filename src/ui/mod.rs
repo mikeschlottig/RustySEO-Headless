@@ -1,3 +1,6 @@
+//! Top-level UI entry point: draws the tab bar, active tab body, footer, and every modal and overlay.
+//! ui() switches the body on app.current_state and records tab rects; render_help_modal draws the cheat-sheet.
+
 use ratatui::{
     Frame,
     layout::{Alignment, Constraint, Direction, Layout, Rect},

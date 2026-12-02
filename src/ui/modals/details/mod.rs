@@ -1,3 +1,6 @@
+//! Renders the page-details modal: nine tabs (General to Headings) for the selected row, plus a footer.
+//! Reads app.filtered_table_data[selected] and app.selected_page_details; hides itself when either is missing.
+
 use crate::{models::App, ui::centered_rect};
 use ratatui::{
     Frame,

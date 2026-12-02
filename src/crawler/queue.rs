@@ -1,3 +1,7 @@
+//! Bounded FIFO URL queue (the breadth-first crawl frontier) of (url, referer) pairs, default cap 50,000.
+//! `push` and `push_batch` refuse new entries at capacity; `max_size: None` means unbounded.
+//! Pure in-memory structure; no I/O.
+
 use std::collections::VecDeque;
 
 /// A queue for managing URLs to crawl

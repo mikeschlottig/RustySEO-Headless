@@ -1,3 +1,8 @@
+//! `IssueAnalyzer`: the SEO issue checks that turn `PageSummary` rows and link data into counted issue lists.
+//! `get_handlers()` lists the per-page checks (title, meta, H1, canonical, CWV, indexability, URL shape and more) as name and function pairs.
+//! Whole-crawl checks (orphans, redirect chains, broken links, nofollow, canonical targets) take link-graph data as arguments.
+//! `analyze_robots_on_demand` fetches robots.txt with a 10 s timeout and caches results in `ROBOTS_CACHE` for 30 minutes.
+
 use std::collections::{HashMap, HashSet};
 use std::sync::LazyLock;
 use std::sync::{Arc, Mutex};

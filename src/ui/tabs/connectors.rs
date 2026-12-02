@@ -1,3 +1,6 @@
+//! Renders the Connectors list: each connector name with an ACTIVE or OFF-LINE status.
+//! Iterates app.connectors_data as (name, active); the block title is the literal "Internal Links".
+
 use ratatui::{
     Frame,
     layout::Rect,

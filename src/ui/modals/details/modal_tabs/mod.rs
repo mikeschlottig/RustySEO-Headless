@@ -1,3 +1,5 @@
+//! Module root for the page-details modal tabs; declares one submodule per tab.
+
 pub mod analysis;
 pub mod checklist;
 pub mod general;

@@ -1,3 +1,8 @@
+//! Sidebar state on `App`: tab selection and scroll, bookmarks, last-crawled list and the tree view.
+//! Tree-view methods rebuild `ui::sidebar::tree_view::build_tree_structure` from `page_summaries` on each call.
+//! `get_recent_crawled_urls` reads `recent-crawls.json` from the rustyseo data dir, unwrapping `ProjectDirs::from`.
+//! Bookmark removal calls `db::remove_bookmark` and then `db::load_bookmarks`.
+
 use crate::models::App;
 use directories::ProjectDirs;
 

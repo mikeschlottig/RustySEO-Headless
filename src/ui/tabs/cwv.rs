@@ -1,3 +1,6 @@
+//! Renders the Core Web Vitals tab: paginated, searchable desktop and mobile scores per page.
+//! Reads index 1 and indices 23 to 34 with no bounds check; scores are green at 90+, yellow at 50+.
+
 use ratatui::{
     Frame,
     layout::{Alignment, Constraint, Rect},

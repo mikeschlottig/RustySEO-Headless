@@ -1,3 +1,8 @@
+//! Fetches one URL into a `PageData`: redirects, retry backoff, optional headless-Chrome render, PageSpeed.
+//! `fetch_and_process` sleeps a 100-500 ms jitter, then calls `fetch_js` (when enabled and a browser exists) or `fetch_standard`.
+//! `fetch_standard` follows up to 10 manual redirects, retries 4 times with doubling backoff on 429, 5xx and network errors.
+//! PageSpeed runs for 2xx HTML pages when enabled with an api_key, calling the googleapis runPagespeed endpoint (60 s timeout).
+
 use crate::crawler::helpers::html_parser::{PageData, extract_page_elements};
 use headless_chrome::Browser;
 use rand::Rng;

@@ -1,3 +1,7 @@
+//! SQLite and JSON persistence: `rustyseo.db` (pages, crawl_sessions) and `bookmarks.json`, in the data dir.
+//! `save_page_data_with_conn` upserts a `PageData` as JSON keyed by id; `load_page_data` and `load_all_page_data` read it back.
+//! Bookmarks are a JSON array of URL strings; `init_db` creates the files and tables. Several helpers `unwrap` and panic on error.
+
 use crate::crawler::PageData;
 use directories::ProjectDirs;
 use rusqlite::{Connection, Result as SqliteResult};

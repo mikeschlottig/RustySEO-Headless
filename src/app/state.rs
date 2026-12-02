@@ -1,3 +1,7 @@
+//! App state definitions: the `AppState` tab enum, `RustyColors`, and the `Default` impl that builds `App`.
+//! `Default for App` sets up every tab's table, scroll, page size and search field, plus the crawl and modal flags.
+//! It stores `db::get_connection()` as an `Option`, loads `recent_crawls()`, and starts from `AppSettings::default()`.
+
 use crate::helpers::issues::IssueAnalyzer;
 use crate::models::{App, AppSettings};
 use crate::settings::utils::read::recent_crawls;

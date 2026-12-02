@@ -1,3 +1,6 @@
+//! Renders the Keywords tab: paginated, searchable keyword, source URL, word count and relevance.
+//! Not declared in tabs/mod.rs and not referenced elsewhere, so the compiler does not build this file.
+
 use ratatui::{
     layout::{Alignment, Constraint, Rect},
     style::{Color, Modifier, Style, Stylize},

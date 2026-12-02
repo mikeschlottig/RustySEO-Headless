@@ -1,3 +1,6 @@
+//! Renders the sidebar Bookmarks panel: Bookmarks/Recent sub-tabs, the list, and an add or crawl footer.
+//! Reads bookmarks, bookmark_input, bookmark_subview and recent crawls. Draws only; no key handling here.
+
 use crate::models::App;
 use ratatui::{
     Frame,

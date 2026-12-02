@@ -1,3 +1,9 @@
+//! AIMD adaptive rate limiter: a shared gate that paces request starts to one global cadence.
+//! `acquire()` waits for a mutex-guarded next-slot time, with +/-20% jitter on the interval.
+//! `on_success` shrinks the delay by 5%; `on_throttled` doubles it and honours `Retry-After`.
+//! Delay is clamped to `min_delay_ms`..`max_delay_ms`; `default_polite()` is 200 ms start, 50 ms min, 30 s max.
+//! Not declared by `crawler/helpers/mod.rs` and referenced nowhere under `src/`, so it is not compiled.
+
 use std::sync::atomic::{AtomicU64, Ordering};
 use tokio::sync::Mutex;
 use tokio::time::{Duration, Instant};

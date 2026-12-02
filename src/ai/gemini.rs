@@ -1,3 +1,8 @@
+//! Gemini `ask` client: sends one question to the Gemini generateContent API, returns the first text part.
+//! Input: question text and `AppSettings`; output: `Ok(answer)` or a boxed error.
+//! Side effects: HTTPS POST to generativelanguage.googleapis.com, with the API key in the query string.
+//! Errors if the gemini connector is disabled or has no api_key. No retries; no explicit client timeout.
+
 use crate::models::AppSettings;
 use reqwest::Client;
 use serde_json::{Value, json};

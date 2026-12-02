@@ -1,3 +1,6 @@
+//! Renders the External Links tab by delegating to the external links table with the title "External Links".
+//! Entry point `render(frame, app, area)`; table logic lives in `ui::components::external_links_table`.
+
 use ratatui::{Frame, layout::Rect};
 
 use crate::models::App;

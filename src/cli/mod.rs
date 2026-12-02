@@ -1,3 +1,7 @@
+//! clap argument struct `Cli` for `rustyseo`: crawl URL, mode, depth, page cap, concurrency, JS and output.
+//! Flags left unset fall back to `cli-settings.toml`, per the field doc comments.
+//! `--format` accepts only "json" (per its doc comment); `--js` switches the crawl to headless Chrome.
+
 use clap::Parser;
 use std::path::PathBuf;
 

@@ -1,3 +1,6 @@
+//! Renders the centred modal listing the pages that use the selected CSS file.
+//! Lists app.css_pages_list in a stateful List driven by css_pages_state; blue accent. No key handling.
+
 use crate::{models::App, ui::centered_rect};
 use ratatui::{
     Frame,

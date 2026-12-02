@@ -1,3 +1,6 @@
+//! Renders the right-hand sidebar: a seven-tab strip and the selected panel's content.
+//! Returns early when sidebar_visible is false; dispatches on sidebar_tab (0 to 6); 38% of screen width, min 35.
+
 use ratatui::{
     Frame,
     layout::{Constraint, Direction, Layout, Rect},

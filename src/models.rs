@@ -1,3 +1,7 @@
+//! Shared data model: AppSettings (cli-settings.toml), per-tab table row types, and the App state struct.
+//! AppSettings::load falls back to defaults when the file is missing or unparsable; save writes TOML.
+//! App holds all TUI state, including the SQLite connection db_conn and crawler/robots/settings receivers.
+
 use crate::app::AppState;
 
 use std::collections::HashMap;

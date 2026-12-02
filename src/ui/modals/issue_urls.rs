@@ -1,3 +1,6 @@
+//! Renders the centred modal listing URLs that share one SEO issue, with a manual scroll offset.
+//! Shows app.issue_urls_list under current_issue_title; writes the offset back to issue_urls_state.
+
 use crate::{models::App, ui::centered_rect};
 use ratatui::{
     Frame,

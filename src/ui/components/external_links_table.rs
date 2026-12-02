@@ -1,3 +1,6 @@
+//! Renders the External Links table (source, destination, anchor, rel, status) with pagination and search.
+//! render_external_links_table reads app.url_to_status for the Status column; unknown destinations show Pending.
+
 use crate::models::App;
 use ratatui::{
     Frame,

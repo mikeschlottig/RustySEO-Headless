@@ -1,3 +1,8 @@
+//! Modal state and actions on `App`: help, logs, AI chat, issue and page-link lists, dashboard menu, exports.
+//! `submit_ai_message` routes to `ai::gemini::ask` or `ai::openai::ask` by `provider.llm`; other values error.
+//! Screenshots run through `app::menu_actions` on a blocking task; exports call `app::export`.
+//! `export_current_tab` runs synchronously on the OS main thread because the save dialog requires it.
+
 use crate::models::App;
 
 impl App {

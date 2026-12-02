@@ -1,3 +1,7 @@
+//! Renders the centred Actions Menu (seven entries) and holds the clipboard and browser helpers.
+//! MENU_ITEMS order must match App's menu navigation and execute functions; keep the three in sync.
+//! copy_to_clipboard uses pbcopy, wl-copy/xclip/xsel or clip on a thread; open_in_browser spawns open/xdg-open/cmd.
+
 use ratatui::{
     Frame,
     layout::{Alignment, Constraint, Direction, Layout},

@@ -1,3 +1,6 @@
+//! Renders the Page Information tab: URL, title, meta description, status, indexability and canonicals.
+//! Reads fixed row_data indices 1 to 15 with no bounds check; Indexable is No only if robots contains noindex.
+
 use ratatui::{
     Frame,
     layout::{Margin, Rect},

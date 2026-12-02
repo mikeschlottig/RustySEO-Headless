@@ -1,3 +1,6 @@
+//! Static list of 12 desktop and mobile browser User-Agent strings, returned by `user_agents()`.
+//! `user_agents()` always returns `Ok`; its `Result` type is never `Err`.
+
 const USER_AGENTS: &[&str] = &[
     // --- Windows 10/11 ---
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Safari/537.36",

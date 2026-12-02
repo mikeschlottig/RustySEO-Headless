@@ -1,3 +1,8 @@
+//! App glue for the issues tab: builds issue rows and starts background robots.txt and sitemap discovery.
+//! `spawn_robots_analysis` starts a tokio task that GETs `{origin}/robots.txt` (10 s timeout) and calls
+//! `crawler::sitemap::discover_additional_urls`; it sends a `models::RobotsResult` that `check_robots_results` polls.
+//! `get_urls_for_issue` matches labels with a leading space (e.g. " Orphan Pages"); others go to `IssueAnalyzer`.
+
 use crate::helpers::issues::IssueAnalyzer;
 use crate::models::App;
 

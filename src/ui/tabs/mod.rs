@@ -1,3 +1,5 @@
+//! Module root for the main tab renderers; declares one submodule per tab, but not keywords or connectors.
+
 pub mod content;
 pub mod css;
 pub mod custom_extractor;

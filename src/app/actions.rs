@@ -1,3 +1,8 @@
+//! Per-tick `App` event loop: drains crawl, robots, screenshot and external-check channels into app state.
+//! Each crawled `PageData` becomes a `PageSummary` plus table rows and link, file, CSS, JS, image and redirect entries.
+//! Pages are persisted via `db::save_page_data_with_conn`; issues refresh at most every 15 s; `log` keeps 100 lines.
+//! On crawl end it runs `compute_link_scores` and, if enabled, `start_external_link_check`.
+
 use crate::crawler::CrawlMessage;
 use crate::models::App;
 use std::time::{Duration, Instant};

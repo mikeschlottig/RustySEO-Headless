@@ -1,3 +1,7 @@
+//! Keyboard navigation on `App`: row and page movement for each table, tab cycling and detail-row reordering.
+//! Row methods step across page boundaries using the `*_current_page` fields and `apply_*_pagination` helpers.
+//! `next_state`/`previous_state` cycle the 11 `AppState` tabs; detail tabs cycle through 9. Pure in-memory, no I/O.
+
 use crate::app::AppState;
 use crate::models::App;
 
